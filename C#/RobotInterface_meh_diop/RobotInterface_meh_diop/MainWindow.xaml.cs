@@ -10,22 +10,28 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using ExtendedSerialPort_NS;
 using System.Windows.Threading;
+using ExtendedSerialPort_NS;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
 
 
 
 
 namespace RobotInterface_meh_diop
 {
+    //Robot robot = new Robot();
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
+
     public partial class MainWindow : Window
     {
         ExtendedSerialPort serialPort1;
-
         
+       
+
+
         public MainWindow()
         {
 
@@ -38,18 +44,22 @@ namespace RobotInterface_meh_diop
             timerAffichage.Interval = new TimeSpan(0, 0, 0, 0, 100);
             timerAffichage.Tick += TimerAffichage_Tick;
             timerAffichage.Start();
+            Robot robot = new Robot();
+            //string robot.receivedText = "";
         }
-
+        
         private void TimerAffichage_Tick(object? sender, EventArgs e)
         {
-            
+            if (robot.receivedText != "")
+            {
+                textBoxReception.Text += robot.receivedText;
+                robot.receivedText = "";
+            }
         }
 
-        string receivedText = "";
         public void SerialPort1_DataReceived(object sender, DataReceivedArgs e)
         {
-            receivedText += Encoding.UTF8.GetString(e.Data, 0, e.Data.Length);
-            
+            robot.receivedText += Encoding.UTF8.GetString(e.Data, 0, e.Data.Length);            
         }
         bool boutonEstBleu = false;
         private void buttonEnvoyer_Click(object sender, RoutedEventArgs e)
@@ -69,6 +79,13 @@ namespace RobotInterface_meh_diop
             SendMessage();
 
         }
+        private void buttonEffacer_Click(object sender, RoutedEventArgs e)
+        {
+            if (textBoxReception.Text != "")
+            {
+                textBoxReception.Clear();
+            }
+        }
 
 
         void SendMessage()
@@ -81,6 +98,8 @@ namespace RobotInterface_meh_diop
             {
                 serialPort1.WriteLine(message);   // envoi sur le port série
             }
+            //textBoxReception.Text = textBoxEmission.Text;
+            
 
             // On vide la case dans tous les cas (même s'il n'y avait qu'un retour à la ligne)
             textBoxEmission.Text = "";
@@ -91,6 +110,8 @@ namespace RobotInterface_meh_diop
             if (e.Key == Key.Enter)   // si la touche relâchée est Entrée
             {
                 SendMessage();
+                
+           
             }
         }
     }

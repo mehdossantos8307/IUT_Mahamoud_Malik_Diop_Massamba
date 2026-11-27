@@ -31,6 +31,7 @@
             <TextBox x:Name="textBoxReception" TextWrapping="Wrap" IsReadOnly="True" Width="Auto" Height="Auto" Margin="0" HorizontalAlignment="Stretch"/>
         </GroupBox>
         <Button x:Name="buttonEnvoyer" Content="Envoyer" Grid.RowSpan="2" Grid.Column="1" Margin="100,30,100,0" Grid.Row="2" Click="buttonEnvoyer_Click"/>
+        <Button x:Name="buttonEffacer" Content="Effacer" Grid.RowSpan="2" Grid.Column="3" Margin="85,30,115,0" Grid.Row="2" Click="buttonEffacer_Click"/>
 
     </Grid>
 </Window>
