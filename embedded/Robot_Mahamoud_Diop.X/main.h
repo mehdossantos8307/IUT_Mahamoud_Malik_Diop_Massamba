@@ -12,7 +12,8 @@
 
 void OperatingSystemLoop(void);
 void SetNextRobotStateInAutomaticMode(void);
-extern unsigned char stateRobot;
+extern volatile unsigned char stateRobot;   // volatile : modifiee dans une interruption ET dans le main
+void SendRobotState(void);
 
 #define STATE_ATTENTE 0
 #define STATE_ATTENTE_EN_COURS 1

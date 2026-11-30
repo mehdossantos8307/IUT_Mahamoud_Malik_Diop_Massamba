@@ -5,33 +5,71 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:RobotInterface_meh_diop"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Robot Interface" Height="600" Width="900"
+        PreviewKeyDown="Window_PreviewKeyDown">
     <Grid>
+        <!-- Lignes : marge / consoles / boutons / supervision / marge -->
         <Grid.RowDefinitions>
-            <RowDefinition Height="0"/>
-            <RowDefinition/>
-
             <RowDefinition Height="30"/>
+            <RowDefinition Height="1*"/>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="30"/>
-            <RowDefinition Height="30"/>
-
-
         </Grid.RowDefinitions>
+        <!-- Colonnes : marge / gauche / marge / droite / marge -->
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="30"/>
             <ColumnDefinition Width="1*"/>
             <ColumnDefinition Width="30"/>
             <ColumnDefinition Width="1*"/>
-
+            <ColumnDefinition Width="30"/>
         </Grid.ColumnDefinitions>
-        <GroupBox x:Name="Emission" Header="Emission" Margin="0" Background="#FFDDDDDD" BorderBrush="Black" Grid.Row="1" Grid.ColumnSpan="2" >
-            <TextBox x:Name="textBoxEmission" TextWrapping="Wrap" AcceptsReturn="True" Width="Auto" Height="Auto" Margin="0" HorizontalAlignment="Stretch" KeyUp="textBoxEmission_KeyUp"/>
-        </GroupBox>
-        <GroupBox x:Name="Réception" Header="Réception" Margin="0" Grid.Column="2" BorderBrush="Black" Background="#FFDDDDDD" Grid.Row="1" Grid.ColumnSpan="2">
-            <TextBox x:Name="textBoxReception" TextWrapping="Wrap" IsReadOnly="True" Width="Auto" Height="Auto" Margin="0" HorizontalAlignment="Stretch"/>
-        </GroupBox>
-        <Button x:Name="buttonEnvoyer" Content="Envoyer" Grid.RowSpan="2" Grid.Column="1" Margin="100,30,100,0" Grid.Row="2" Click="buttonEnvoyer_Click"/>
-        <Button x:Name="buttonEffacer" Content="Effacer" Grid.RowSpan="2" Grid.Column="3" Margin="85,30,115,0" Grid.Row="2" Click="buttonEffacer_Click"/>
 
+        <!-- Partie 1.1 : les deux consoles -->
+        <GroupBox x:Name="Emission" Header="Emission" Background="#FFDDDDDD" BorderBrush="Black" Grid.Row="1" Grid.Column="1">
+            <TextBox x:Name="textBoxEmission" TextWrapping="Wrap" AcceptsReturn="True" KeyUp="textBoxEmission_KeyUp"/>
+        </GroupBox>
+        <GroupBox x:Name="Réception" Header="Réception" Background="#FFDDDDDD" BorderBrush="Black" Grid.Row="1" Grid.Column="3">
+            <TextBox x:Name="textBoxReception" TextWrapping="Wrap" IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+        </GroupBox>
+
+        <!-- Boutons -->
+        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button x:Name="buttonEnvoyer" Content="Envoyer" Width="100" Margin="5" Click="buttonEnvoyer_Click"/>
+            <Button x:Name="buttonTest" Content="Test" Width="100" Margin="5" Click="buttonTest_Click"/>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button x:Name="buttonEffacer" Content="Effacer" Width="100" Margin="5" Click="buttonEffacer_Click"/>
+            <CheckBox x:Name="checkBoxAfficherOctets" Content="Afficher les octets (hexa)" VerticalAlignment="Center" Margin="5"/>
+        </StackPanel>
+
+        <!-- Partie 3.1.3 : supervision du robot -->
+        <GroupBox Header="Supervision du robot" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,5,0,0" BorderBrush="Black">
+            <StackPanel Orientation="Horizontal">
+                <StackPanel Margin="10,0">
+                    <TextBlock FontWeight="Bold" Text="Télémètres (cm)"/>
+                    <TextBlock x:Name="labelTelemetreGauche" Text="Gauche : -"/>
+                    <TextBlock x:Name="labelTelemetreCentre" Text="Centre : -"/>
+                    <TextBlock x:Name="labelTelemetreDroit" Text="Droit : -"/>
+                </StackPanel>
+                <StackPanel Margin="10,0">
+                    <TextBlock FontWeight="Bold" Text="Vitesses (%)"/>
+                    <TextBlock x:Name="labelVitesseGauche" Text="Gauche : -"/>
+                    <TextBlock x:Name="labelVitesseDroite" Text="Droite : -"/>
+                </StackPanel>
+                <StackPanel Margin="10,0">
+                    <TextBlock FontWeight="Bold" Text="LEDs"/>
+                    <CheckBox x:Name="checkBoxLed1" Content="LED 1" IsEnabled="False"/>
+                    <CheckBox x:Name="checkBoxLed2" Content="LED 2" IsEnabled="False"/>
+                    <CheckBox x:Name="checkBoxLed3" Content="LED 3" IsEnabled="False"/>
+                </StackPanel>
+                <StackPanel Margin="10,0">
+                    <TextBlock FontWeight="Bold" Text="Pilotage"/>
+                    <TextBlock x:Name="labelEtatRobot" Text="Etat : -"/>
+                    <Button x:Name="buttonModeAuto" Content="Passer en mode MANUEL" Width="170" Margin="0,5,0,0" Click="buttonModeAuto_Click"/>
+                    <TextBlock Text="Manuel : flèches + Page Down" FontStyle="Italic"/>
+                </StackPanel>
+            </StackPanel>
+        </GroupBox>
     </Grid>
 </Window>
