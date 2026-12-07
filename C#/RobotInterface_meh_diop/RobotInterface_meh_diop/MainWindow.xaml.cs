@@ -217,12 +217,7 @@ namespace RobotInterface_meh_diop
             }
         }
 
-        //*********************************************************************
-        // PROTOCOLE : ENCODAGE (partie 3.1.1)
-        // Trame = 0xFE | fonction (2 octets) | taille (2 octets) | payload (n octets) | checksum (1 octet)
-        //*********************************************************************
-
-        // Checksum = OU EXCLUSIF (^) de tous les octets de la trame, sauf le checksum lui-même
+       
         byte CalculateChecksum(int msgFunction, int msgPayloadLength, byte[] msgPayload)
         {
             byte checksum = 0;
@@ -252,10 +247,7 @@ namespace RobotInterface_meh_diop
             serialPort1.Write(trame, 0, pos);
         }
 
-        //*********************************************************************
-        // PROTOCOLE : DÉCODAGE (partie 3.1.2)
-        // On reçoit les octets UN PAR UN, donc il faut se souvenir d'où on en est : machine à états.
-        //*********************************************************************
+       
 
         StateReception rcvState = StateReception.Waiting;
         int msgDecodedFunction = 0;
@@ -332,9 +324,7 @@ namespace RobotInterface_meh_diop
             }
         }
 
-        //*********************************************************************
-        // TRAITEMENT DES MESSAGES REÇUS (parties 3.1.3 et 3.2.1)
-        //*********************************************************************
+        
 
         void ProcessDecodedMessage(int msgFunction, int msgPayloadLength, byte[] msgPayload)
         {

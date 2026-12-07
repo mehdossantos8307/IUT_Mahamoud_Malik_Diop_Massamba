@@ -55,8 +55,8 @@ void InitIO()
     // 2.2.1 : UART1 (liaison serie avec le PC)
     // !!! A VERIFIER sur le schema de cablage du dsPIC (question de l'enonce page 14) !!!
     // Valeurs utilisees habituellement sur la carte du robot : Rx sur RP24, Tx sur RP36.
-    _U1RXR = 24;        // Remappe la RP24 sur l'entree Rx1
-    _RP36R = 0b00001;   // Remappe la sortie Tx1 vers RP36
+    _U1RXR = 78;        // Remappe la RP24 sur l'entree Rx1
+    _RP79R = 0b00001;   // Remappe la sortie Tx1 vers RP36
         
     LockIO(); // On lock les registres d'entrées/sorties, ainsi que les registres des PPS
 }
