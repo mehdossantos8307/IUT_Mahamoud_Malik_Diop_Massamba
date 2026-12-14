@@ -270,22 +270,7 @@ int main(void) {
         
        
             
-        // 3.2.2 : chaque octet arrive du PC passe dans le decodeur de trames
-        while (CB_RX1_IsDataAvailable())
-            UartDecodeMessage(CB_RX1_Get());
-
-        // 3.2.1 : envoi de l'etape signalee par la machine a etats (message 0x0050, 5 octets)
-        if (etapeAEnvoyer) {
-            unsigned char payloadEtape[5];
-            etapeAEnvoyer = 0;
-            payloadEtape[0] = etapeNumero;
-            payloadEtape[1] = (unsigned char) (etapeInstant >> 24);
-            payloadEtape[2] = (unsigned char) (etapeInstant >> 16);
-            payloadEtape[3] = (unsigned char) (etapeInstant >> 8);
-            payloadEtape[4] = (unsigned char) (etapeInstant >> 0);
-            UartEncodeAndSendMessage(MSG_ROBOT_STATE, 5, payloadEtape);
-        }
-
+       
         old1=SW1;
         old2=SW2;
         old3=SW3;

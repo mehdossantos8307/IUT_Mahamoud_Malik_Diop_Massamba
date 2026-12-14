@@ -221,7 +221,7 @@ namespace RobotInterface_meh_diop
         byte CalculateChecksum(int msgFunction, int msgPayloadLength, byte[] msgPayload)
         {
             byte checksum = 0;
-            checksum ^= 0xFE;
+            checksum ^=  0xFE;
             checksum ^= (byte)(msgFunction >> 8);        // octet de poids fort (MSB)
             checksum ^= (byte)(msgFunction >> 0);        // octet de poids faible (LSB)
             checksum ^= (byte)(msgPayloadLength >> 8);
