@@ -259,7 +259,11 @@ int main(void) {
     stateRobot = STATE_ATTENTE;
 
     while (1) {
+  //envoie de bonjour
+  SendMessageDirect((unsigned char*) "Bonjour", 7);
+__delay32(60000000);
        
+
         while (timestamp < 60000){
             
             if (!SW1 && old1 || !SW2 && old2 || !SW3 && old3){
