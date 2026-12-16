@@ -11,7 +11,6 @@
 #include "ADC.h"
 #include "main.h"
 #include "UART.h"
-#include "CB_TX1.h"
 
 
 float distance0 = 0;
@@ -187,11 +186,7 @@ int main(void) {
     stateRobot = STATE_ATTENTE;
 
     while (1) {
-  //envoie de bonjour
-  SendMessageDirect((unsigned char*) "Bonjour", 7);
-__delay32(60000000);
        
-
         while (timestamp < 60000){
             
             if (!SW1 && old1 || !SW2 && old2 || !SW3 && old3){
@@ -203,8 +198,7 @@ __delay32(60000000);
        
             
         //SendMessageDirect((unsigned char*) "Bonjour", 7);
-        SendMessage((unsigned char*) "Bonjour", 7);
-        __delay32(40000000);
+        //__delay32(40000000);
 
         old1=SW1;
         old2=SW2;

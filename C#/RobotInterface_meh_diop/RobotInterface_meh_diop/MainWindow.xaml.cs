@@ -7,12 +7,6 @@ using ExtendedSerialPort_NS;
 
 namespace RobotInterface_meh_diop
 {
-<<<<<<< HEAD
-       
-
-
-=======
->>>>>>> fc6b44f74d8d7778734a91b30e15e3183ff4b96d
     public partial class MainWindow : Window
     {
         ExtendedSerialPort serialPort1;
@@ -32,16 +26,8 @@ namespace RobotInterface_meh_diop
             timerAffichage.Interval = new TimeSpan(0, 0, 0, 0, 100);
             timerAffichage.Tick += TimerAffichage_Tick;
             timerAffichage.Start();
-<<<<<<< HEAD
-
-            
         }
 
-       
-=======
-        }
-
->>>>>>> fc6b44f74d8d7778734a91b30e15e3183ff4b96d
         public void SerialPort1_DataReceived(object? sender, DataReceivedArgs e)
         {
             foreach (byte b in e.Data)
@@ -54,20 +40,7 @@ namespace RobotInterface_meh_diop
         {
             while (robot.byteListReceived.TryDequeue(out byte b))
             {
-<<<<<<< HEAD
-                if (checkBoxAfficherOctets.IsChecked == true)
-                    textBoxReception.Text += "0x" + b.ToString("X2") + " ";   // X2 = hexadécimal sur 2 caractères
-
-                
-            }
-
-            if (robot.receivedText != "")
-            {
-                textBoxReception.Text += robot.receivedText;
-                robot.receivedText = "";
-=======
                 textBoxReception.Text += "0x" + b.ToString("X2") + " ";
->>>>>>> fc6b44f74d8d7778734a91b30e15e3183ff4b96d
             }
         }
 
@@ -109,45 +82,14 @@ namespace RobotInterface_meh_diop
             textBoxReception.Clear();
         }
 
-<<<<<<< HEAD
-        // Envoie le texte tapé, emballé dans une trame "texte" (fonction 0x0080)
-        void SendMessage()
-        {
-            string message = textBoxEmission.Text.Trim();   // Trim() enlève le retour à la ligne laissé par Entrée
-            if (message != "")
-            {
-                byte[] payload = Encoding.ASCII.GetBytes(message);
-                
-            }
-            textBoxEmission.Text = "";
-        }
-
-        // Bouton Test (parties 1.4). En LOOPBACK (Tx relié à Rx), tout ce qui part revient :
-        // on doit voir les valeurs s'afficher dans la zone "Supervision".
         private void buttonTest_Click(object sender, RoutedEventArgs e)
         {
-            
-=======
-        private void buttonTest_Click(object sender, RoutedEventArgs e)
-        {
->>>>>>> fc6b44f74d8d7778734a91b30e15e3183ff4b96d
             byte[] byteList = new byte[20];
             for (int i = 0; i < 20; i++)
             {
                 byteList[i] = (byte)(2 * i);
             }
             serialPort1.Write(byteList, 0, byteList.Length);
-<<<<<<< HEAD
-
-            
-        
-            }
         }
-
-        
-        
-=======
-        }
->>>>>>> fc6b44f74d8d7778734a91b30e15e3183ff4b96d
     }
-
+}
