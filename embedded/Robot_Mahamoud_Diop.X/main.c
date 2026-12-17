@@ -197,8 +197,8 @@ int main(void) {
         
        
             
-        //SendMessageDirect((unsigned char*) "Bonjour", 7);
-        //__delay32(40000000);
+//        SendMessageDirect((unsigned char*) "Bonjour", 7);
+//        __delay32(6000000);
 
         old1=SW1;
         old2=SW2;
