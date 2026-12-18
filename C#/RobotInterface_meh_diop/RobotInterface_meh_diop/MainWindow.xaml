@@ -32,6 +32,7 @@
             <Button x:Name="buttonEnvoyer" Content="Envoyer" Width="100" Margin="5" Click="buttonEnvoyer_Click"/>
             <Button x:Name="buttonTest" Content="Test" Width="100" Margin="5" Click="buttonTest_Click"/>
         </StackPanel>
+        
         <StackPanel Grid.Row="2" Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Center">
             <Button x:Name="buttonEffacer" Content="Effacer" Width="100" Margin="5" Click="buttonEffacer_Click"/>
         </StackPanel>

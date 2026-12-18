@@ -31,16 +31,16 @@ void SendMessageDirect(unsigned char* message, int length) {
     }
 }
 
-//Interruption en mode loopback
-void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void) {
-    IFS0bits.U1RXIF = 0;
-    if (U1STAbits.FERR == 1) {
-        U1STAbits.FERR = 0;
-    }
-    if (U1STAbits.OERR == 1) {
-        U1STAbits.OERR = 0;
-    }
-    while (U1STAbits.URXDA == 1) {
-        U1TXREG = U1RXREG;
-    }
-}
+////Interruption en mode loopback
+//void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void) {
+//    IFS0bits.U1RXIF = 0;
+//    if (U1STAbits.FERR == 1) {
+//        U1STAbits.FERR = 0;
+//    }
+//    if (U1STAbits.OERR == 1) {
+//        U1STAbits.OERR = 0;
+//    }
+//    while (U1STAbits.URXDA == 1) {
+//        U1TXREG = U1RXREG;
+//    }
+//}
