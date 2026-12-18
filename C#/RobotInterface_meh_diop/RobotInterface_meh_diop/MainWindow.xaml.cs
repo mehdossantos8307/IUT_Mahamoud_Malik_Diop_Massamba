@@ -1,9 +1,11 @@
-﻿using System.IO.Ports;
+﻿
+using System.IO.Ports;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ExtendedSerialPort_NS;
+using System.Text;
 
 namespace RobotInterface_meh_diop
 {
@@ -18,17 +20,26 @@ namespace RobotInterface_meh_diop
         {
             InitializeComponent();
 
-            serialPort1 = new ExtendedSerialPort("COM4", 115200, Parity.None, 8, StopBits.One);
+            serialPort1 = new ExtendedSerialPort(
+                "COM4", 115200, Parity.None, 8, StopBits.One);
+
             serialPort1.DataReceived += SerialPort1_DataReceived;
             serialPort1.Open();
 
             timerAffichage = new DispatcherTimer();
-            timerAffichage.Interval = new TimeSpan(0, 0, 0, 0, 100);
+            timerAffichage.Interval =
+                new TimeSpan(0, 0, 0, 0, 100);
+
             timerAffichage.Tick += TimerAffichage_Tick;
             timerAffichage.Start();
         }
 
-        public void SerialPort1_DataReceived(object? sender, DataReceivedArgs e)
+       
+        // RECEPTION DES OCTETS
+        
+
+        public void SerialPort1_DataReceived(
+            object? sender, DataReceivedArgs e)
         {
             foreach (byte b in e.Data)
             {
@@ -36,15 +47,25 @@ namespace RobotInterface_meh_diop
             }
         }
 
-        private void TimerAffichage_Tick(object? sender, EventArgs e)
+        private void TimerAffichage_Tick(
+            object? sender, EventArgs e)
         {
             while (robot.byteListReceived.TryDequeue(out byte b))
             {
-                textBoxReception.Text += "0x" + b.ToString("X2") + " ";
+                textBoxReception.AppendText(
+                    "0x" + b.ToString("X2") + " ");
+
+                // Décodage de chaque octet reçu
+                DecodeMessage(b);
             }
         }
 
-        private void buttonEnvoyer_Click(object sender, RoutedEventArgs e)
+        
+        // ENVOI DE MESSAGES SIMPLES
+       
+
+        private void buttonEnvoyer_Click(
+            object sender, RoutedEventArgs e)
         {
             if (boutonEstBleu)
             {
@@ -56,10 +77,12 @@ namespace RobotInterface_meh_diop
                 buttonEnvoyer.Background = Brushes.RoyalBlue;
                 boutonEstBleu = true;
             }
+
             SendMessage();
         }
 
-        private void textBoxEmission_KeyUp(object sender, KeyEventArgs e)
+        private void textBoxEmission_KeyUp(
+            object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
             {
@@ -70,26 +93,274 @@ namespace RobotInterface_meh_diop
         void SendMessage()
         {
             string message = textBoxEmission.Text.Trim();
+
             if (message != "")
             {
                 serialPort1.WriteLine(message);
             }
+
             textBoxEmission.Text = "";
         }
 
-        private void buttonEffacer_Click(object sender, RoutedEventArgs e)
+        private void buttonEffacer_Click(
+            object sender, RoutedEventArgs e)
         {
             textBoxReception.Clear();
         }
 
-        private void buttonTest_Click(object sender, RoutedEventArgs e)
+        // BOUTON DE TEST
+        
+
+        private void buttonTest_Click(
+            object sender, RoutedEventArgs e)
         {
-            byte[] byteList = new byte[20];
-            for (int i = 0; i < 20; i++)
+            string s = "Bonjour";
+
+            byte[] payload = Encoding.ASCII.GetBytes(s);
+
+            UartEncodeAndSendMessage(
+                0x0080, payload.Length, payload);
+        }
+
+        
+        // CALCUL DU CHECKSUM
+        
+
+        byte CalculateChecksum(
+            int msgFunction,
+            int msgPayloadLength,
+            byte[] msgPayload)
+        {
+            byte checksum = 0xFE;
+
+            // Commande (2 octets)
+            checksum ^= 0x00;
+            checksum ^= (byte)msgFunction;
+
+            // Longueur du payload (2 octets)
+            checksum ^= (byte)(msgPayloadLength >> 8);
+            checksum ^= (byte)msgPayloadLength;
+
+            // Données du payload
+            for (int i = 0; i < msgPayloadLength; i++)
             {
-                byteList[i] = (byte)(2 * i);
+                checksum ^= msgPayload[i];
             }
-            serialPort1.Write(byteList, 0, byteList.Length);
+
+            return checksum;
+        }
+
+        // ENCODAGE ET ENVOI D'UNE TRAME
+      
+
+        void UartEncodeAndSendMessage(
+            int msgFunction,
+            int msgPayloadLength,
+            byte[] msgPayload)
+        {
+            byte[] message = new byte[6 + msgPayloadLength];
+
+            // Start Of Frame
+            message[0] = 0xFE;
+
+            // Commande (2 octets)
+            message[1] = 0x00;
+            message[2] = (byte)msgFunction;
+
+            // Payload Length (2 octets)
+            message[3] = (byte)(msgPayloadLength >> 8);
+            message[4] = (byte)msgPayloadLength;
+
+            // Payload
+            for (int i = 0; i < msgPayloadLength; i++)
+            {
+                message[5 + i] = msgPayload[i];
+            }
+
+            // Checksum
+            message[5 + msgPayloadLength] =
+                CalculateChecksum(
+                    msgFunction,
+                    msgPayloadLength,
+                    msgPayload);
+
+            // Envoi de la trame
+            serialPort1.SendMessage(this, message);
+        }
+
+        
+        // DECODAGE DES MESSAGES
+       
+
+        public enum StateReception
+        {
+            Waiting,
+            FunctionMSB,
+            FunctionLSB,
+            PayloadLengthMSB,
+            PayloadLengthLSB,
+            Payload,
+            CheckSum
+        }
+
+        StateReception rcvState = StateReception.Waiting;
+
+        int msgDecodedFunction = 0;
+        int msgDecodedPayloadLength = 0;
+
+        byte[] msgDecodedPayload = Array.Empty<byte>();
+
+        int msgDecodedPayloadIndex = 0;
+
+        byte receivedChecksum = 0;
+
+        const int MAX_PAYLOAD_LENGTH = 1024;
+
+        
+        // FONCTION DE DECODAGE
+       
+
+        private void DecodeMessage(byte c)
+        {
+            switch (rcvState)
+            {
+                // Attente du début de trame
+                case StateReception.Waiting:
+
+                    if (c == 0xFE)
+                    {
+                        rcvState = StateReception.FunctionMSB;
+                    }
+
+                    break;
+
+                // Premier octet de la commande
+                case StateReception.FunctionMSB:
+
+                    if (c == 0x00)
+                    {
+                        msgDecodedFunction = 0;
+                        rcvState = StateReception.FunctionLSB;
+                    }
+                    else if (c == 0xFE)
+                    {
+                        // Nouveau début de trame
+                        rcvState = StateReception.FunctionMSB;
+                    }
+                    else
+                    {
+                        rcvState = StateReception.Waiting;
+                    }
+
+                    break;
+
+                // Deuxième octet de la commande
+                case StateReception.FunctionLSB:
+
+                    msgDecodedFunction = c;
+                    rcvState = StateReception.PayloadLengthMSB;
+
+                    break;
+
+                // Premier octet de la longueur
+                case StateReception.PayloadLengthMSB:
+
+                    msgDecodedPayloadLength = c << 8;
+                    rcvState = StateReception.PayloadLengthLSB;
+
+                    break;
+
+                // Deuxième octet de la longueur
+                case StateReception.PayloadLengthLSB:
+
+                    msgDecodedPayloadLength |= c;
+
+                    // Vérification de la taille maximale
+                    if (msgDecodedPayloadLength > MAX_PAYLOAD_LENGTH)
+                    {
+                        textBoxReception.AppendText(
+                            "\nErreur : payload trop grand !\n");
+
+                        rcvState = StateReception.Waiting;
+                    }
+                    else
+                    {
+                        msgDecodedPayloadIndex = 0;
+
+                        // Allocation du tableau à la taille reçue
+                        msgDecodedPayload =
+                            new byte[msgDecodedPayloadLength];
+
+                        if (msgDecodedPayloadLength == 0)
+                        {
+                            rcvState = StateReception.CheckSum;
+                        }
+                        else
+                        {
+                            rcvState = StateReception.Payload;
+                        }
+                    }
+
+                    break;
+
+                // Réception des données
+                case StateReception.Payload:
+
+                    msgDecodedPayload[msgDecodedPayloadIndex] = c;
+
+                    msgDecodedPayloadIndex++;
+
+                    if (msgDecodedPayloadIndex >= msgDecodedPayloadLength)
+                    {
+                        rcvState = StateReception.CheckSum;
+                    }
+
+                    break;
+
+                // Vérification du checksum
+                case StateReception.CheckSum:
+
+                    receivedChecksum = c;
+
+                    byte calculatedChecksum = CalculateChecksum(
+                        msgDecodedFunction,
+                        msgDecodedPayloadLength,
+                        msgDecodedPayload
+                    );
+
+                    if (calculatedChecksum == receivedChecksum)
+                    {
+                        // Message valide
+                        textBoxReception.AppendText(
+                            "\nMessage valide !\n");
+
+                        textBoxReception.AppendText(
+                            "Fonction : 0x" +
+                            msgDecodedFunction.ToString("X4") + "\n");
+
+                        textBoxReception.AppendText(
+                            "Payload : " +
+                            Encoding.ASCII.GetString(msgDecodedPayload) +
+                            "\n");
+                    }
+                    else
+                    {
+                        // Message invalide
+                        textBoxReception.AppendText(
+                            "\nErreur checksum !\n");
+                    }
+
+                    // Retour à l'attente d'une nouvelle trame
+                    rcvState = StateReception.Waiting;
+
+                    break;
+
+                default:
+
+                    rcvState = StateReception.Waiting;
+
+                    break;
+            }
         }
     }
 }
