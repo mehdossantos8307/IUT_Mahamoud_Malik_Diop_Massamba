@@ -11,8 +11,8 @@
 #include "ADC.h"
 #include "main.h"
 #include "UART.h"
-#include "CB_TX1.h"
-#include "CB_RX1.h"
+//#include "CB_TX1.h"
+//#include "CB_RX1.h"
 
 
 float distance0 = 0;
@@ -203,13 +203,13 @@ int main(void) {
 //        SendMessage((unsigned char*) "Bonjour", 7);
 //        __delay32(6000000);
 
-        int i;
-        for (i = 0; i < CB_RX1_GetDataSize(); i++)
-        {
-            unsigned char c = CB_RX1_Get();
-            SendMessage(&c, 1);
-        }
-        __delay32(1000);
+//        int i;
+//        for (i = 0; i < CB_RX1_GetDataSize(); i++)
+//        {
+//            unsigned char c = CB_RX1_Get();
+//            SendMessage(&c, 1);
+//        }
+//        __delay32(1000);
 
         old1=SW1;
         old2=SW2;
